@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DeepFake Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🔍 DeepFake Detector</div>
+    <span class="badge">AI Powered · CNN · Flask</span>
+  </header>
+
+  <main>
+    <!-- ── Hero ─────────────────────────────────────────────── -->
+    <section class="hero">
+      <h1>Detect DeepFake Images with AI</h1>
+      <p>Upload a face image and our CNN model will classify it as <strong>Real</strong> or <strong>Fake</strong> with a confidence score.</p>
+    </section>
+
+    <!-- ── Upload Card ───────────────────────────────────────── -->
+    <section class="card upload-card">
+      <form action="/predict" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">📤</div>
+          <p>Drag &amp; drop an image here</p>
+          <p class="sub">or click to browse</p>
+          <input type="file" name="image" id="fileInput" accept=".jpg,.jpeg,.png,.webp" required hidden/>
+        </div>
+        <div id="preview-container" style="display:none;">
+          <img id="previewImg" src="" alt="Preview"/>
+          <p id="fileName" class="file-name"></p>
+        </div>
+        <button type="submit" class="btn-predict" id="submitBtn">🔍 Analyse Image</button>
+      </form>
+
+      {% if error %}
+      <div class="alert error">⚠️ {{ error }}</div>
+      {% endif %}
+    </section>
+
+    <!-- ── Result Card ───────────────────────────────────────── -->
+    {% if result %}
+    <section class="card result-card {% if result.label == 'FAKE' %}fake{% else %}real{% endif %}">
+      <div class="result-header">
+        {% if result.label == 'FAKE' %}
+          <span class="verdict fake-verdict">⚠️ DEEPFAKE DETECTED</span>
+        {% else %}
+          <span class="verdict real-verdict">✅ REAL IMAGE</span>
+        {% endif %}
+        <span class="confidence">{{ result.confidence }}% confident</span>
+      </div>
+
+      <div class="result-body">
+        <div class="image-preview">
+          <img src="{{ image_url }}" alt="Uploaded Image"/>
+        </div>
+
+        <div class="prob-section">
+          <h3>Probability Breakdown</h3>
+
+          <div class="prob-row">
+            <span class="prob-label">✅ Real</span>
+            <div class="bar-wrap">
+              <div class="bar real-bar" style="width: {{ result.probabilities.REAL }}%"></div>
+            </div>
+            <span class="prob-val">{{ result.probabilities.REAL }}%</span>
+          </div>
+
+          <div class="prob-row">
+            <span class="prob-label">⚠️ Fake</span>
+            <div class="bar-wrap">
+              <div class="bar fake-bar" style="width: {{ result.probabilities.FAKE }}%"></div>
+            </div>
+            <span class="prob-val">{{ result.probabilities.FAKE }}%</span>
+          </div>
+
+          <p class="device-info">🖥️ Inference on: <code>{{ result.device_used }}</code></p>
+        </div>
+      </div>
+      <p class="disclaimer">⚠️ Results are probabilistic. Always verify with domain experts.</p>
+    </section>
+    {% endif %}
+
+    <!-- ── API Docs ───────────────────────────────────────────── -->
+    <section class="card api-card">
+      <h2>🔌 REST API Usage</h2>
+      <pre><code>POST /api/predict
+Content-Type: multipart/form-data
+Field: image (file)
+
+# Example using curl:
+curl -X POST http://localhost:5000/api/predict \
+     -F "image=@face.jpg"
+
+# Response:
+{
+  "success": true,
+  "label": "FAKE",
+  "confidence": 94.37,
+  "probabilities": {
+    "REAL": 5.63,
+    "FAKE": 94.37
+  },
+  "device_used": "cpu"
+}</code></pre>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>B.Tech CSE Project · DeepFake Detection using CNN + Flask · Built with PyTorch</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
